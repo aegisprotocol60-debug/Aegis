@@ -1,0 +1,33 @@
+[package]
+name = "libaegis"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "aegis"
+crate-type = ["lib", "cdylib"]
+
+[dependencies]
+# Post-Quantum & Classical Hybrid Key Exchange (ML-KEM-512 + X25519)
+ml-kem = "0.2"
+x25519-dalek = { version = "2.0", features = ["static_secrets"] }
+hkdf = "0.12"
+sha2 = "0.10"
+
+# Fast Offline Stream Encryption & Hardware Identity Signatures
+chacha20poly1305 = "0.10"
+ed25519-dalek = { version = "2.1", features = ["rand_core"] }
+
+# 3-Friend / Enterprise Quorum Recovery (Shamir's Secret Sharing)
+sharks = "0.5"
+
+# Pure-Rust Offline Neural Inference Engine (Micro Guardian ONNX)
+tract-onnx = "0.21"
+
+# Android Native Bridge (JNI) & Policy Serialization
+jni = "0.21"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rand = "0.8"
+zeroize = { version = "1.8", features = ["derive"] }
+thiserror = "1.0"
