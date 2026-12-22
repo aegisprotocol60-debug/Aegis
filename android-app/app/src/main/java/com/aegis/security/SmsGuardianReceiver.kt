@@ -37,7 +37,7 @@ class SmsGuardianReceiver : BroadcastReceiver() {
             manager.createNotificationChannel(NotificationChannel(channelId, "Aegis Threat Alerts", NotificationManager.IMPORTANCE_HIGH))
         }
         val n = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle("A.E.G.I.S. $status ALERT ($score/100) — From $sender")
             .setContentText(advice)
             .setStyle(NotificationCompat.BigTextStyle().bigText(advice))
