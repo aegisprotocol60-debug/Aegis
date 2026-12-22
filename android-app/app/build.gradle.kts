@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.aegis.security"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.aegis.security"
