@@ -36,7 +36,7 @@
         android:id="@+id/btnScanThreat"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Run Micro Guardian Scan (<1ms)"
+        android:text="Run Micro Guardian Scan (&lt;1ms)"
         android:layout_marginTop="12dp" />
 
     <Button
