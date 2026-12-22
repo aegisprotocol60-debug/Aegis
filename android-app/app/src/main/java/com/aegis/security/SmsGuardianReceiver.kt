@@ -1,5 +1,4 @@
 package com.aegis.security
-
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.BroadcastReceiver
@@ -19,15 +18,14 @@ class SmsGuardianReceiver : BroadcastReceiver() {
             val body = sms.messageBody ?: continue
             val verdict = JSONObject(AegisBridge.nativeScanSms(sender, body))
             val status = verdict.optString("status", "SAFE")
+            val score = verdict.optInt("score", 0)
             if (status == "MALICIOUS" || status == "SUSPICIOUS") {
-                val score = verdict.optInt("score", 0)
-                val advice = if (status == "MALICIOUS") {
-                    "HOW TO PROCEED: Do NOT click links or share your PIN/OTP. Delete this SMS and block $sender."
-                } else {
-                    "HOW TO PROCEED: Verify this sender through an official app or helpline first."
-                }
+                AegisSecurityLog.recordEvent(context, status, "Blocked lure from $sender (Risk $score/100)", true)
+                val advice = "HOW TO PROCEED: Do NOT click links or share your PIN/OTP. Delete this SMS and block $sender."
                 showAlert(context, sender, status, score, advice)
-                AegisVoiceAssistant.speakBriefing(context, "Aegis alert. Incoming $status message intercepted from $sender.", true)
+                AegisVoiceAssistant.speakBriefing(context, "Aegis alert. Incoming $status threat neutralized from $sender.", true)
+            } else {
+                AegisSecurityLog.recordEvent(context, "SAFE", "Verified clean SMS from $sender", false)
             }
         }
     }
@@ -40,7 +38,7 @@ class SmsGuardianReceiver : BroadcastReceiver() {
         }
         val n = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_launcher)
-            .setContentTitle("AEGIS $status ALERT ($score/100) — From $sender")
+            .setContentTitle("A.E.G.I.S. $status ALERT ($score/100) — From $sender")
             .setContentText(advice)
             .setStyle(NotificationCompat.BigTextStyle().bigText(advice))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
