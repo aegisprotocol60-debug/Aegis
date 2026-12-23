@@ -124,7 +124,7 @@ AegisSecurityLog.recordEvent(this, status, "Score $score", isThreat); domeBg.ale
 val (reply, spoken) = if (status == "MALICIOUS") {
 coreStatus.setTextColor(Color.parseColor("#FF3B30")); coreStatus.text = if (isSwahili) "HATARI: Ulaghai ($score/100)" else "Threat Neutralized • Risk $score/100"
 chipShards.text = if (isSwahili) "Shiriki Tahadhari" else "Share Proof"
-lastReportForShare = "A.E.G.I.S. THREAT ALERT ($score/100): Blocked high-risk phishing lure. Do NOT tap links or share your M-PESA PIN."
+lastReportForShare = CitadelThreatTelemetry.buildSignedProofPacket("HIGH_RISK_PHISHING", score)
 if (isSwahili) Pair("Tahadhari! Ulaghai umegunduliwa ($score/100).\n1. Usibonyeze kiungo.\n2. Usiweke PIN ya M-PESA.\n3. Futa ujumbe.", "Tahadhari! Huu ni ujumbe hatari wa ulaghai. Usiweke PIN yako.") else Pair("High-Risk Phishing ($score/100)\n1. Do not tap any link.\n2. Never enter your M-PESA PIN.\n3. Delete and block sender.", "Warning. This is a high-risk phishing attempt. Do not share your PIN.")
 } else if (status == "SUSPICIOUS") {
 coreStatus.setTextColor(Color.parseColor("#FF9500")); coreStatus.text = if (isSwahili) "CHUKUA TAHADHARI ($score/100)" else "Caution • Suspicious ($score/100)"
