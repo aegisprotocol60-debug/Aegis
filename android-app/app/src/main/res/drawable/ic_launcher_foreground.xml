@@ -1,12 +1,1 @@
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Outer Neon Cyan Resonance Wave -->
-    <path android:strokeColor="#00E5FF" android:strokeWidth="2.4" android:fillColor="#00000000"
-        android:pathData="M54,24 A30,30 0 1,1 53.9,24 Z" />
-    <!-- Inner Harmonic Ring -->
-    <path android:strokeColor="#38BDF8" android:strokeWidth="1.6" android:fillColor="#061D36"
-        android:pathData="M54,32 A22,22 0 1,1 53.9,32 Z" />
-    <!-- Glowing Satellite Equalizer Sound Waves -->
-    <path android:strokeColor="#00E5FF" android:strokeWidth="3.2" android:strokeLineCap="round"
-        android:pathData="M40,51 V57 M47,44 V64 M54,39 V69 M61,44 V64 M68,51 V57" />
-</vector>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:strokeColor="#10B981" android:strokeWidth="2.2" android:fillColor="#00000000" android:pathData="M54,28 A26,26 0 1,1 53.9,28 Z"/><path android:strokeColor="#FAFAFA" android:strokeWidth="3.2" android:strokeLineCap="round" android:pathData="M41,51 V57 M47.5,44 V64 M54,39 V69 M60.5,44 V64 M67,51 V57"/></vector>
