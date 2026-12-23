@@ -1,18 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://android.com" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Outer Glowing Halo -->
-    <path android:pathData="M54,22 L80,33 V54 C80,71 69,84 54,89 C39,84 28,71 28,54 V33 Z" android:strokeWidth="2.5" android:strokeColor="#38BDF8" android:fillColor="#0B192E"/>
-    <!-- Left Facet Highlight -->
-    <path android:pathData="M54,26 L32,35 V54 C32,68 41,79 54,84 Z" android:fillColor="#132A4A"/>
-    <!-- Right Facet Shadow -->
-    <path android:pathData="M54,26 L76,35 V54 C76,68 67,79 54,84 Z" android:fillColor="#0A172B"/>
-    <!-- Luminous Core Diamond & 'A' Monogram -->
-    <path android:pathData="M54,37 L65,67 H59.5 L57,60 H51 L48.5,67 H43 Z M54,46 L52,54 H56 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:startX="54" android:startY="37" android:endX="54" android:endY="67" android:type="linear">
-                <item android:offset="0.0" android:color="#FFFFFF"/>
-                <item android:offset="1.0" android:color="#38BDF8"/>
-            </gradient>
-        </aapt:attr>
-    </path>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Left Luminous Aurora-Cyan Facet -->
+    <path android:fillColor="@color/logo_cyan_grad" android:pathData="M54,23 L30,34 V54 C30,70 40,82 54,87 Z"/>
+    <!-- Right Royal Sapphire-Violet Facet -->
+    <path android:fillColor="@color/logo_royal_grad" android:pathData="M54,23 L78,34 V54 C78,70 68,82 54,87 Z"/>
+    <!-- Inner Deep Obsidian Keystone -->
+    <path android:fillColor="#070B19" android:pathData="M54,30 L71,38 V53 C71,65 63,75 54,79 C45,75 37,65 37,53 V38 Z"/>
+    <!-- Molten Gold & White 'A' Sovereign Emblem -->
+    <path android:fillColor="@color/logo_gold_grad" android:pathData="M54,37 L65,67 H59.5 L57,60 H51 L48.5,67 H43 Z M54,46 L52,54 H56 Z"/>
 </vector>

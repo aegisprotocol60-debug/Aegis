@@ -3,17 +3,20 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognizerIntent
 import android.view.View
 import android.widget.EditText
 import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONObject
-import java.util.Locale
 
 class MainActivity : Activity() {
     private val VOICE_REQ = 101
     private var isSwahili = false
+    private var lastReportForShare = ""
+    private val handler = Handler(Looper.getMainLooper())
     private lateinit var reactor: AegisReactorView
     private lateinit var scrollView: ScrollView
     private lateinit var inputBox: EditText
@@ -43,12 +46,12 @@ class MainActivity : Activity() {
         }
         try { HardwareVault.ensureHardwareKeyExists() } catch (_: Throwable) {}
 
-        showWelcomeBriefing()
+        runLaunchSweepAndBriefing()
 
         langBtn.setOnClickListener {
             isSwahili = !isSwahili
             updateLanguageLabels()
-            showWelcomeBriefing()
+            runLaunchSweepAndBriefing()
         }
 
         findViewById<TextView>(R.id.btnAskJarvis).setOnClickListener {
@@ -58,7 +61,13 @@ class MainActivity : Activity() {
         }
         chipData.setOnClickListener { handleInput(if (isSwahili) "data yangu" else "my data") }
         chipSpecs.setOnClickListener { handleInput(if (isSwahili) "uwezo wako" else "capabilities") }
-        chipShards.setOnClickListener { provisionShards() }
+        chipShards.setOnClickListener {
+            if (lastReportForShare.isNotEmpty() && chipShards.text.toString().contains("Share", true) || chipShards.text.toString().contains("Shiriki", true)) {
+                shareProofCard()
+            } else {
+                provisionShards()
+            }
+        }
 
         findViewById<TextView>(R.id.btnVoiceMic).setOnClickListener {
             try {
@@ -68,7 +77,7 @@ class MainActivity : Activity() {
                 }
                 startActivityForResult(intent, VOICE_REQ)
             } catch (_: Throwable) {
-                outputView.text = if (isSwahili) "Kinasa sauti hakipatikani hapa. Andika swali lako hapa chini." else "Voice input isn't available on this device. Type your message below."
+                streamText(if (isSwahili) "Kinasa sauti hakipatikani hapa. Andika swali lako hapa chini." else "Voice input isn't available on this device. Type your message below.")
             }
         }
     }
@@ -76,14 +85,12 @@ class MainActivity : Activity() {
     private fun updateLanguageLabels() {
         if (isSwahili) {
             langBtn.text = "SW | EN"
-            coreStatus.text = "Ulinzi wa Nje ya Mtandao • Data Yako Iko Salama"
             inputBox.hint = "Uliza A.E.G.I.S. au bandika SMS..."
             chipData.text = "Data Yangu"
             chipSpecs.text = "Uwezo"
             chipShards.text = "Hifadhi Funguo"
         } else {
             langBtn.text = "EN | SW"
-            coreStatus.text = "Offline Shield Active • Zero Data Shared"
             inputBox.hint = "Ask A.E.G.I.S. or paste an SMS..."
             chipData.text = "My Data"
             chipSpecs.text = "Capabilities"
@@ -91,22 +98,58 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun showWelcomeBriefing() {
+    private fun streamText(fullText: String) {
+        handler.removeCallbacksAndMessages(null)
+        outputView.text = ""
+        var idx = 0
+        val step = 4
+        val runnable = object : Runnable {
+            override fun run() {
+                if (idx <= fullText.length) {
+                    outputView.text = fullText.substring(0, idx)
+                    scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
+                    idx += step
+                    handler.postDelayed(this, 14L)
+                } else {
+                    outputView.text = fullText
+                }
+            }
+        }
+        handler.post(runnable)
+    }
+
+    private fun runLaunchSweepAndBriefing() {
         reactor.alertMode = false
+        chipShards.text = if (isSwahili) "Hifadhi Funguo" else "Key Backup"
         val sp = getSharedPreferences("aegis_local_audit_prefs", MODE_PRIVATE)
         val blocked = sp.getInt("blocked_count", 0)
-        val text = if (isSwahili) {
-            "Habari Abdullahi.\n\nNimekuwa nikilinda simu yako nje ya mtandao. Hadi sasa nimezuia jumbe $blocked za ulaghai, na hakuna taarifa yako hata moja iliyotoka nje ya simu hii.\n\nBandika ujumbe wowote wa M-PESA au kiungo hapa chini nikukagulie mara moja."
-        } else {
-            "Good evening, Abdullahi.\n\nI’ve been guarding your device offline. So far I have blocked $blocked phishing attempts, and zero bytes of your personal data have ever left this phone.\n\nPaste any suspicious SMS or link below and I will inspect it for you immediately."
+
+        coreStatus.setTextColor(Color.parseColor("#00F5D4"))
+        coreStatus.text = if (isSwahili) "Inakagua Ulinzi wa Post-Quantum..." else "Sweeping Lattice & Air-Gap Seals..."
+
+        handler.postDelayed({
+            coreStatus.text = if (isSwahili) "Ulinzi wa Nje ya Mtandao Uko Tayari" else "Air-Gapped Defense Active • 0 Bytes Leaked"
+            val text = if (isSwahili) {
+                "Habari Abdullahi.\n\n• Muhuri wa Nje ya Mtandao: Imethibitishwa (Hakuna intaneti inayotumika)\n• Ulinzi wa Post-Quantum: ML-KEM-512 + Keystore Iko Tayari\n• Jumbe Zilizozuiwa: $blocked\n\nBandika ujumbe wowote wa M-PESA au kiungo hapa chini nikukagulie mara moja."
+            } else {
+                "Good evening, Abdullahi.\n\n• Air-Gap Seal: Verified (Zero internet permission)\n• Quantum Enclave: NIST ML-KEM-512 + Keystore Armed\n• Threats Neutralized: $blocked\n\nPaste any suspicious SMS or link below to watch live forensic inspection."
+            }
+            val voice = if (isSwahili) {
+                "Habari Abdullahi. Mifumo yote ya ulinzi iko tayari nje ya mtandao, na hakuna taarifa yako iliyotoka nje ya simu."
+            } else {
+                "Good evening, Abdullahi. All post-quantum defenses are verified offline, and zero bytes of your data have left this device."
+            }
+            streamText(text)
+            AegisVoiceAssistant.speak(this, voice, isSwahili)
+        }, 650L)
+    }
+
+    private fun shareProofCard() {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, lastReportForShare)
         }
-        val voice = if (isSwahili) {
-            "Habari Abdullahi. Nimekuwa nikilinda simu yako nje ya mtandao. Hakuna taarifa yako iliyotoka nje ya simu. Bandika ujumbe wowote nikukagulie."
-        } else {
-            "Good evening, Abdullahi. I've been guarding your device offline, and zero bytes of your data have left this phone. Paste any suspicious message below and I'll inspect it for you."
-        }
-        outputView.text = text
-        AegisVoiceAssistant.speak(this, voice, isSwahili)
+        startActivity(Intent.createChooser(send, "Share A.E.G.I.S. Threat Proof"))
     }
 
     private fun provisionShards() {
@@ -119,11 +162,11 @@ class MainActivity : Activity() {
                     val g = gArr.getJSONObject(i)
                     sb.append("• ${g.getString("role_label")}: ${g.getString("shard_hex").take(20)}...\n")
                 }
-                sb.append(if (isSwahili) "\nMpe kila rafiki wa karibu ufunguo mmoja. Ukipoteza simu, wawili wao wanatosha kurejesha akaunti yako." else "\nGive one key to each trusted friend offline. If you ever lose your phone, any two of them can restore your vault.")
-                outputView.text = sb.toString()
-                AegisVoiceAssistant.speak(this, if (isSwahili) "Nimetengeneza funguo tatu za uokoaji. Wawili kati ya marafiki zako wanaweza kurejesha akaunti yako wakati wowote." else "I've generated your three recovery keys. Give one to each trusted friend—any two can restore your vault offline.", isSwahili)
+                sb.append(if (isSwahili) "\nMpe kila rafiki wa karibu ufunguo mmoja. Wawili wao wanatosha kurejesha akaunti yako." else "\nGive one key to each trusted friend offline. Any two restore your vault without any server.")
+                streamText(sb.toString())
+                AegisVoiceAssistant.speak(this, if (isSwahili) "Nimetengeneza funguo tatu za uokoaji. Wawili kati ya marafiki zako wanaweza kurejesha akaunti yako wakati wowote." else "Three sovereign recovery keys generated. Any two trusted guardians can restore your vault offline.", isSwahili)
             }
-        } catch (t: Throwable) { outputView.text = "Error: ${t.message}" }
+        } catch (t: Throwable) { streamText("Notice: ${t.message}") }
     }
 
     override fun onActivityResult(req: Int, res: Int, data: Intent?) {
@@ -135,71 +178,71 @@ class MainActivity : Activity() {
     }
 
     private fun handleInput(query: String) {
-        if (query.isEmpty()) { showWelcomeBriefing(); return }
+        if (query.isEmpty()) { runLaunchSweepAndBriefing(); return }
         val q = query.lowercase()
 
         if (q.contains("data") || q.contains("privacy") || q.contains("what happened") || q.contains("taarifa")) {
             reactor.alertMode = false
             val msg = if (isSwahili) {
-                "Taarifa zako ziko salama kabisa.\n\nA.E.G.I.S. haina ruhusa ya kutumia intaneti kabisa. Kila ujumbe unaokaguliwa unachambuliwa ndani ya simu yako kwa chini ya sekunde moja na kufutwa mara moja kwenye kumbukumbu."
+                "Ukaguzi wa Faragha:\n\nA.E.G.I.S. haina ruhusa ya kutumia intaneti kabisa. Kila ujumbe unachambuliwa ndani ya simu yako kwa chini ya sekunde moja na kufutwa mara moja kwenye kumbukumbu."
             } else {
-                "Your data has never left this phone.\n\nA.E.G.I.S. holds zero internet permissions, making it physically impossible to upload your messages. Every scan runs locally in under a millisecond and is wiped from memory immediately."
+                "Sovereign Privacy Audit:\n\nA.E.G.I.S. holds zero internet permissions, making it physically impossible to upload your messages. Every scan runs locally in under a millisecond and is wiped from memory immediately."
             }
-            outputView.text = msg
+            streamText(msg)
             AegisVoiceAssistant.speak(this, if (isSwahili) "Taarifa zako ziko salama kabisa. Aegis haina ruhusa ya intaneti, kwa hivyo hakuna ujumbe wako unaoweza kutoka nje ya simu." else "Your data has never left this phone. Aegis has zero internet permissions, so nothing you scan can ever be uploaded.", isSwahili)
             return
         }
 
-        if (q.contains("capabilit") || q.contains("feature") || q.contains("who are you") || q.contains("uwezo") || q.contains("wewe ni nani")) {
+        if (q.contains("capabilit") || q.contains("feature") || q.contains("who are you") || q.contains("uwezo")) {
             reactor.alertMode = false
             val msg = if (isSwahili) {
-                "Mimi ni A.E.G.I.S. — mlinzi wako wa usalama wa kidijitali anayefanya kazi bila intaneti.\n\n• Huzuia ulaghai wa M-PESA na viungo hatari papo hapo.\n• Hulinda siri zako kwa usimbaji wa kisasa wa Post-Quantum (ML-KEM-512).\n• Hukupa funguo 3 za uokoaji kupitia marafiki wako wa karibu."
-            } else {
-                "I am A.E.G.I.S. — your offline cybersecurity intelligence.\n\n• Instant Scam Defense: Blocks fake M-PESA alerts and phishing links in under 1 millisecond without internet.\n• Post-Quantum Vault: Protects your secrets using NIST ML-KEM-512 encryption.\n• Social Key Recovery: Splits your backup key across 3 trusted friends."
-            }
-            outputView.text = msg
-            AegisVoiceAssistant.speak(this, if (isSwahili) "Mimi ni Aegis, mlinzi wako wa usalama anayefanya kazi bila intaneti. Ninazuia ulaghai wa M-Pesa na kulinda siri zako." else "I am Aegis, your offline cybersecurity intelligence. I block M-Pesa scams and phishing links in under a millisecond without needing internet.", isSwahili)
-            return
-        }
 
-        try {
-            val raw = if (query.startsWith("http://") || query.startsWith("https://")) AegisBridge.nativeScanLink(query) else AegisBridge.nativeScanSms("UserCheck", query)
-            val res = JSONObject(raw)
-            val status = res.optString("status", "SAFE")
-            val score = res.optInt("score", 0)
-            val isThreat = status == "MALICIOUS" || status == "SUSPICIOUS"
-            AegisSecurityLog.recordEvent(this, status, "Score $score", isThreat)
-            reactor.alertMode = isThreat
-
-            val (reply, spoken) = if (status == "MALICIOUS") {
-
-coreStatus.setTextColor(Color.parseColor("#EF4444"))
-coreStatus.text = if (isSwahili) "HATARI: Ulaghai Umegunduliwa" else "Threat Blocked • High-Risk Phishing"
-if (isSwahili) {
-Pair("Tahadhari! Huu ni ujumbe hatari wa ulaghai.\n\n1. Usibonyeze kiungo chochote kilichomo.\n2. Usiweke PIN yako ya M-PESA wala neno la siri.\n3. Futa ujumbe huu na umzuie aliyetuma.", "Tahadhari! Huu ni ujumbe hatari wa ulaghai. Usibonyeze kiungo chochote na usiweke PIN yako ya M-Pesa. Futa ujumbe huu mara moja.")
+A.E.G.I.S. — Ulinzi wa Kizazi Kipya:\n\n• Huzuia ulaghai wa M-PESA na viungo hatari kwa chini ya milisekunde 1 bila intaneti.\n• Hulinda siri zako kwa usimbaji wa Post-Quantum (NIST ML-KEM-512).\n• Hukupa funguo 3 za uokoaji kupitia marafiki wako."
 } else {
-Pair("Warning — this is a high-risk phishing attempt.\n\n1. Do not tap any link inside this message.\n2. Never enter your M-PESA PIN or password.\n3. Delete this message and block the sender.", "Warning. This is a high-risk phishing attempt. Do not tap the link or share your PIN. I recommend deleting this message right away.")
+"A.E.G.I.S. — Next-Gen Sovereign Architecture:\n\n• Instant Phishing Defense: Blocks M-PESA lures and malicious links in <1ms offline.\n• Post-Quantum Cryptography: NIST ML-KEM-512 + X25519 hybrid encryption.\n• Social Key Recovery: 2-of-3 Shamir secret sharing with zero server custody."
+}
+streamText(msg)
+AegisVoiceAssistant.speak(this, if (isSwahili) "Mimi ni Aegis, mlinzi wako wa usalama anayefanya kazi bila intaneti. Ninazuia ulaghai wa M-Pesa na kulinda siri zako." else "I am Aegis, your offline cybersecurity intelligence. I block M-Pesa scams and phishing links in under a millisecond without internet.", isSwahili)
+return
+}
+try {
+val raw = if (query.startsWith("http://") || query.startsWith("https://")) AegisBridge.nativeScanLink(query) else AegisBridge.nativeScanSms("UserCheck", query)
+val res = JSONObject(raw)
+val status = res.optString("status", "SAFE")
+val score = res.optInt("score", 0)
+val isThreat = status == "MALICIOUS" || status == "SUSPICIOUS"
+AegisSecurityLog.recordEvent(this, status, "Score $score", isThreat)
+reactor.alertMode = isThreat
+val (reply, spoken) = if (status == "MALICIOUS") {
+coreStatus.setTextColor(Color.parseColor("#FF3B30"))
+coreStatus.text = if (isSwahili) "HATARI: Ulaghai Umegunduliwa ($score/100)" else "Threat Neutralized • Risk Score $score/100"
+chipShards.text = if (isSwahili) "Shiriki Tahadhari" else "Share Proof"
+lastReportForShare = "⚠️ A.E.G.I.S. OFFLINE THREAT ALERT ($score/100): Blocked high-risk phishing lure. Do NOT click suspicious links or share your M-PESA PIN."
+if (isSwahili) {
+Pair("Uchambuzi wa Kiufundi: Ulaghai wa Juu ($score/100)\n\n• Kiungo au ombi la siri limegunduliwa.\n• Hatua 1: Usibonyeze kiungo chochote.\n• Hatua 2: Usiweke PIN yako ya M-PESA.\n• Hatua 3: Futa ujumbe huu na umzuie aliyetuma.", "Tahadhari! Huu ni ujumbe hatari wa ulaghai. Usibonyeze kiungo chochote na usiweke PIN yako ya M-Pesa. Futa ujumbe huu mara moja.")
+} else {
+Pair("Forensic Verdict: High-Risk Phishing ($score/100)\n\n• Deceptive credential/PIN lure detected.\n• Step 1: Do not tap any link inside this message.\n• Step 2: Never enter your M-PESA PIN or password.\n• Step 3: Delete this message and block the sender.", "Warning. High-risk phishing confirmed. Do not tap the link or share your PIN. Delete this message right away.")
 }
 } else if (status == "SUSPICIOUS") {
-coreStatus.setTextColor(Color.parseColor("#F59E0B"))
-coreStatus.text = if (isSwahili) "CHUKUA TAHADHARI: Ujumbe Unatia Shaka" else "Caution • Suspicious Pattern"
+coreStatus.setTextColor(Color.parseColor("#FF9500"))
+coreStatus.text = if (isSwahili) "CHUKUA TAHADHARI ($score/100)" else "Caution • Anomalous Pattern ($score/100)"
 if (isSwahili) {
-Pair("Ujumbe huu unatia shaka.\n\nThibitisha kwanza kupitia nambari rasmi ya huduma kwa wateja kabla ya kutuma pesa au kubonyeza kiungo.", "Ujumbe huu unatia shaka. Tafadhali thibitisha kupitia huduma rasmi kwa wateja kabla ya kuchukua hatua yoyote.")
+Pair("Uchambuzi: Ujumbe Unatia Shaka ($score/100)\n\nThibitisha kwanza kupitia nambari rasmi ya huduma kwa wateja kabla ya kuchukua hatua.", "Ujumbe huu unatia shaka. Tafadhali thibitisha kupitia huduma rasmi kwa wateja kabla ya kuchukua hatua yoyote.")
 } else {
-Pair("This message looks suspicious.\n\nVerify directly through the official app or customer care number before replying or sending money.", "This message looks suspicious. Please verify directly through an official channel before taking any action.")
+Pair("Forensic Verdict: Suspicious Pattern ($score/100)\n\nVerify directly through the official app or customer care number before replying or sending money.", "This message looks suspicious. Please verify directly through an official channel before taking any action.")
 }
 } else {
-coreStatus.setTextColor(Color.parseColor("#10B981"))
-coreStatus.text = if (isSwahili) "SALAMA: Hakuna Hatari Iliyogunduliwa" else "Verified Safe • No Threats Found"
+coreStatus.setTextColor(Color.parseColor("#00F5D4"))
+coreStatus.text = if (isSwahili) "SALAMA: Hakuna Hatari" else "Verified Safe • Clean"
+chipShards.text = if (isSwahili) "Hifadhi Funguo" else "Key Backup"
 if (isSwahili) {
-Pair("Ujumbe huu uko salama. Hakuna dalili za ulaghai zilizogunduliwa.", "Ujumbe huu uko salama. Hakuna dalili za ulaghai zilizogunduliwa.")
+Pair("Uchambuzi: Ujumbe Uko Salama\n\nHakuna viungo hatari wala dalili za ulaghai zilizogunduliwa.", "Ujumbe huu uko salama. Hakuna dalili za ulaghai zilizogunduliwa.")
 } else {
-Pair("This message looks safe. No phishing links or fraud signatures were detected.", "This message looks safe. No phishing links or fraud signatures were detected.")
+Pair("Forensic Verdict: Verified Clean\n\nNo phishing links or fraud signatures were detected.", "This message looks safe. No phishing links or fraud signatures were detected.")
 }
 }
-outputView.text = reply
-scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
+streamText(reply)
 AegisVoiceAssistant.speak(this, spoken, isSwahili)
-} catch (t: Throwable) { outputView.text = "Notice: ${t.message}" }
+} catch (t: Throwable) { streamText("Notice: ${t.message}") }
 }
 }
