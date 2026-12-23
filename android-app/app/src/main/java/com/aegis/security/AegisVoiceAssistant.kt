@@ -10,6 +10,7 @@ object AegisVoiceAssistant {
     private var tts: TextToSpeech? = null
     var onSpeakingStateChanged: ((Boolean) -> Unit)? = null
 
+    fun speakBriefing(context: Context, message: String, isAlert: Boolean = false) { speak(context, message, false) }
     fun speak(context: Context, message: String, isSwahili: Boolean = false) {
         val appCtx = context.applicationContext
         tts?.shutdown()
