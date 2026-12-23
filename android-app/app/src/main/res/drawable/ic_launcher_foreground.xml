@@ -1,11 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Left Luminous Aurora-Cyan Facet -->
-    <path android:fillColor="@color/logo_cyan_grad" android:pathData="M54,23 L30,34 V54 C30,70 40,82 54,87 Z"/>
-    <!-- Right Royal Sapphire-Violet Facet -->
-    <path android:fillColor="@color/logo_royal_grad" android:pathData="M54,23 L78,34 V54 C78,70 68,82 54,87 Z"/>
-    <!-- Inner Deep Obsidian Keystone -->
-    <path android:fillColor="#070B19" android:pathData="M54,30 L71,38 V53 C71,65 63,75 54,79 C45,75 37,65 37,53 V38 Z"/>
-    <!-- Molten Gold & White 'A' Sovereign Emblem -->
-    <path android:fillColor="@color/logo_gold_grad" android:pathData="M54,37 L65,67 H59.5 L57,60 H51 L48.5,67 H43 Z M54,46 L52,54 H56 Z"/>
-</vector>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:strokeColor="#38BDF8" android:strokeWidth="2.4" android:fillColor="#1438BDF8" android:pathData="M22,64 A32,32 0 0,1 86,64 Z"/><path android:strokeColor="#FFD166" android:strokeWidth="1.2" android:fillColor="#00000000" android:pathData="M25,63 A29,29 0 0,1 83,63"/><path android:fillColor="@color/earth_ocean_grad" android:pathData="M54,54m-17,0a17,17 0,1 1,34 0a17,17 0,1 1,-34 0"/><path android:strokeColor="#90E0EF" android:strokeWidth="1" android:fillColor="#00000000" android:pathData="M37,54 H71 M54,37 V71 M40,45 Q54,50 68,45 M40,63 Q54,58 68,63 M46,39 Q50,54 46,69 M62,39 Q58,54 62,69"/><path android:strokeColor="#FFFFFF" android:strokeWidth="4.2" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M67,42 A19,19 0 1,0 73,56 H59"/><path android:strokeColor="#00F5D4" android:strokeWidth="1.6" android:strokeLineCap="round" android:pathData="M30,77 H78"/></vector>
