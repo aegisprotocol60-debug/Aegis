@@ -189,7 +189,6 @@ streamAegis(reply); AegisVoiceAssistant.speak(this, spoken, isSwahili)
             }
         } catch (t: Throwable) { streamAegis("Notice: ${t.message}") }
     }
-
     override fun onActivityResult(req: Int, res: Int, data: Intent?) {
         super.onActivityResult(req, res, data)
         if (req == VOICE_REQ && res == RESULT_OK) { val s = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: return; addUser(s); handleInput(s) }
