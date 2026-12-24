@@ -214,21 +214,19 @@ streamAegis(reply); AegisVoiceAssistant.speak(this, spoken, isSwahili)
             val res = JSONObject(raw); val status = res.optString("status", "SAFE"); val score = res.optInt("score", 0)
             val isThreat = status == "MALICIOUS" || status == "SUSPICIOUS"
             AegisSecurityLog.recordEvent(this, status, "Score $score", isThreat); domeBg.alertMode = isThreat
-            val (reply, spoken) = if (status == "MALICIOUS") {
+            if (status == "MALICIOUS") {
                 coreStatus.setTextColor(Color.parseColor("#DC2626")); coreStatus.text = if (isSwahili) "HATARI: Ulaghai ($score/100)" else "Threat Neutralized • Risk $score/100"
                 chipShards.text = if (isSwahili) "Shiriki Tahadhari" else "Share Proof"
                 lastReportForShare = CitadelThreatTelemetry.buildSignedProofPacket("HIGH_RISK_PHISHING", score)
                 CitadelNotificationGuard.fireShieldNotification(this, "Scanned Message", score)
-                if (isSwahili) Pair("Tahadhari! Ulaghai umegunduliwa ($score/100).\n1. Usibonyeze kiungo.\n2. Usiweke PIN ya M-PESA.\n3. Futa ujumbe.", "Tahadhari! Huu ni ujumbe hatari wa ulaghai. Usiweke PIN yako.") else Pair("High-Risk Phishing ($score/100)\n1. Do not tap any link.\n2. Never enter your M-PESA PIN.\n3. Delete and block sender.", "Warning. High-risk phishing confirmed. Do not share your PIN.")
-            } else if (status == "SUSPICIOUS") {
-                coreStatus.setTextColor(Color.parseColor("#D97706")); coreStatus.text = if (isSwahili) "CHUKUA TAHADHARI ($score/100)" else "Caution • Suspicious ($score/100)"
-                if (isSwahili) Pair("Ujumbe unatia shaka ($score/100). Thibitisha kupitia huduma rasmi.", "Ujumbe huu unatia shaka.") else Pair("Suspicious Pattern ($score/100). Verify via official customer care.", "This message looks suspicious.")
+                streamAegis(if (isSwahili) "Tahadhari! Ulaghai umegunduliwa ($score/100).\n1. Usibonyeze kiungo.\n2. Usiweke PIN ya M-PESA.\n3. Futa ujumbe." else "High-Risk Phishing ($score/100)\n1. Do not tap any link.\n2. Never enter your M-PESA PIN.\n3. Delete and block sender.")
+                AegisVoiceAssistant.speak(this, if (isSwahili) "Tahadhari! Huu ni ujumbe hatari wa ulaghai." else "Warning. High-risk phishing confirmed. Do not share your PIN.", isSwahili)
             } else {
                 coreStatus.setTextColor(Color.parseColor("#059669")); coreStatus.text = if (isSwahili) "SALAMA: Hakuna Hatari" else "Verified Safe • Clean"
                 chipShards.text = if (isSwahili) "Hifadhi Funguo" else "Key Backup"
-                if (isSwahili) Pair("Ujumbe uko salama. Hakuna dalili za ulaghai.", "Ujumbe huu uko salama.") else Pair("Verified Clean. No phishing or fraud signatures found.", "This message looks safe.")
+                streamAegis(if (isSwahili) "Ujumbe uko salama. Hakuna dalili za ulaghai." else "Verified Clean. No phishing or fraud signatures found.")
+                AegisVoiceAssistant.speak(this, if (isSwahili) "Ujumbe huu uko salama." else "This message looks safe.", isSwahili)
             }
-            streamAegis(reply); AegisVoiceAssistant.speak(this, spoken, isSwahili)
         } catch (t: Throwable) { streamAegis("Notice: ${t.message}") }
     }
 }
