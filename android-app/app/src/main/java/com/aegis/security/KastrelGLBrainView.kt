@@ -2,6 +2,7 @@ package com.aegis.security
 import android.content.Context
 import android.graphics.*
 import android.opengl.*
+import android.opengl.Matrix
 import android.util.AttributeSet
 import android.view.*
 import android.widget.FrameLayout
