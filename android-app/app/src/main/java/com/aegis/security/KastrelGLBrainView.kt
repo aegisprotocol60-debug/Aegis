@@ -66,8 +66,8 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
                         val px = cx + (spread * cos(rad)).toFloat(); val py = cy + (spread * sin(rad)).toFloat()
                         labelPts[i].set(px, py)
                         val hot = hoveredIdx == i
-                        pillP.color = if (hot) Color.argb(235, 14, 165, 233) else Color.argb(190, 9, 16, 32)
-                        strokeP.color = if (hot) Color.parseColor("#FBBF24") else Color.parseColor("#38BDF8")
+                        pillP.color = if (hot) Color.argb(235, 217, 119, 6) else Color.argb(205, 16, 14, 18)
+                        strokeP.color = if (hot) Color.parseColor("#FBBF24") else Color.parseColor("#F59E0B")
                         val boxW = 200f * openFactor; val boxH = 42f * openFactor
                         c.drawRoundRect(px - boxW, py - boxH, px + boxW, py + boxH, 16f, 16f, pillP)
                         c.drawRoundRect(px - boxW, py - boxH, px + boxW, py + boxH, 16f, 16f, strokeP)
@@ -119,7 +119,7 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
         private var pulse = 0f
 
         override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
-            GLES30.glClearColor(0.012f, 0.020f, 0.048f, 1f)
+            GLES30.glClearColor(0.020f, 0.018f, 0.024f, 1f)
             GLES30.glEnable(GLES30.GL_BLEND)
             GLES30.glBlendFunc(GLES30.GL_SRC_ALPHA, GLES30.GL_ONE)
             val vs = "uniform mat4 uMVP; attribute vec4 aPos; void main(){ gl_Position = uMVP * aPos; gl_PointSize = 2.5; }"
@@ -173,7 +173,7 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
             GLES30.glEnableVertexAttribArray(0)
             GLES30.glVertexAttribPointer(0, 3, GLES30.GL_FLOAT, false, 0, brainBuf)
             val bAlpha = ((0.28f - 0.14f * openFactor) * morphProgress).coerceAtLeast(0.05f)
-            if (alertMode) GLES30.glUniform4f(colLoc, 0.98f, 0.35f, 0.35f, bAlpha) else GLES30.glUniform4f(colLoc, 0.42f, 0.85f, 1.0f, bAlpha)
+            if (alertMode) GLES30.glUniform4f(colLoc, 0.98f, 0.35f, 0.35f, bAlpha) else GLES30.glUniform4f(colLoc, 0.98f, 0.80f, 0.34f, bAlpha)
             GLES30.glDrawArrays(if (morphProgress < 0.65f) GLES30.GL_POINTS else GLES30.GL_LINE_STRIP, 0, brainVerts)
 
             if (openFactor > 0.05f) {
@@ -182,7 +182,7 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
                 GLES30.glDrawArrays(GLES30.GL_LINE_LOOP, 0, coreVerts)
                 GLES30.glLineWidth(4.5f)
                 GLES30.glVertexAttribPointer(0, 3, GLES30.GL_FLOAT, false, 0, rayBuf)
-                GLES30.glUniform4f(colLoc, 0.22f, 0.78f, 0.98f, 0.88f * openFactor)
+                GLES30.glUniform4f(colLoc, 0.96f, 0.62f, 0.14f, 0.90f * openFactor)
                 GLES30.glDrawArrays(GLES30.GL_LINES, 0, 8)
                 GLES30.glLineWidth(1.5f)
             }

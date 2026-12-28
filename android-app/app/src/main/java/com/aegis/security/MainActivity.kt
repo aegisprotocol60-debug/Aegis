@@ -93,7 +93,7 @@ class MainActivity : Activity() {
 
     private fun addActionChip(label: String, onClick: () -> Unit) {
         val chip = TextView(this).apply {
-            text = label; setTextColor(Color.parseColor("#38BDF8")); textSize = 11f; isFakeBoldText = true
+            text = label; setTextColor(Color.parseColor("#F59E0B")); textSize = 11f; isFakeBoldText = true
             setBackgroundResource(R.drawable.frosted_3d_card); setPadding(24, 14, 24, 14)
             layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = 12 }
             setOnClickListener { onClick() }

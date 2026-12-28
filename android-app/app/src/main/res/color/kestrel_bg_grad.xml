@@ -1,2 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<gradient xmlns:android="http://schemas.android.com/apk/res/android" android:type="radial" android:centerX="54" android:centerY="44" android:gradientRadius="74"><item android:offset="0.0" android:color="#FFFFFF"/><item android:offset="0.55" android:color="#F0F9FF"/><item android:offset="1.0" android:color="#BAE6FD"/></gradient>
+<gradient xmlns:android="http://schemas.android.com/apk/res/android" android:type="radial" android:centerX="54" android:centerY="50" android:gradientRadius="72"><item android:offset="0.0" android:color="#241509"/><item android:offset="0.55" android:color="#0E0A07"/><item android:offset="1.0" android:color="#050507"/></gradient>
