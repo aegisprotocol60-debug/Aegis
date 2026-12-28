@@ -1,6 +1,6 @@
 package com.aegis.security
 import android.app.Activity
-import android.content.(
+import android.content.*
 import android.graphics.Color
 import android.os.*
 import android.provider.Settings
@@ -21,6 +21,7 @@ class MainActivity : Activity() {
     private lateinit var inputBox: EditText
     private lateinit var langBtn: TextView
     private lateinit var themeBtn: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -40,18 +41,28 @@ class MainActivity : Activity() {
         themeBtn.setOnClickListener { brainView.isDarkMode = !brainView.isDarkMode; themeBtn.text = if (brainView.isDarkMode) "Light" else "Dark" }
         langBtn.setOnClickListener { isSwahili = !isSwahili; brainView.isSwahili = isSwahili; langBtn.text = if (isSwahili) "SW | EN" else "EN | SW"; greetUser() }
         findViewById<TextView>(R.id.btnAskJarvis).setOnClickListener { val q = inputBox.text.toString().trim(); inputBox.setText(""); if (q.isNotEmpty()) { addUser(q); handleInput(q) } }
-        findViewById<TextView>(R.id.btnVoiceMic).setOnClickListener { try { startActivityForResult(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply { putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (isSwahili) "sw-KE" else "en-US") }, VOICE_REQ) } catch (_: Throwable) { streamAegis("Voice input unavailable here. Type below.") } }
+        findViewById<TextView>(R.id.btnVoiceMic).setOnClickListener {
+            try { startActivityForResult(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply { putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (isSwahili) "sw-KE" else "en-US") }, VOICE_REQ) }
+            catch (_: Throwable) { streamAegis("Voice input unavailable here. Type below.") }
+        }
         greetUser(); handleSharedIntent(intent)
     }
     override fun onNewIntent(intent: Intent?) { super.onNewIntent(intent); handleSharedIntent(intent) }
-    private fun handleSharedIntent(i: Intent?) { val s = i?.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString() ?: i?.getStringExtra(Intent.EXTRA_TEXT) ?: return; if (s.isNotBlank()) { openRiver(1); addUser(s.trim()); handleInput(s.trim()) } }
-    private fun greetUser() { val v = if (isSwahili) "Habari Abdullahi! Vuta ubongo kufungua nyuzi 120 za Kestrel AI." else "Good evening, Abdullahi! Pull the brain apart to unfurl 120 living strings."; AegisVoiceAssistant.speak(this, v, isSwahili) }
+    private fun handleSharedIntent(i: Intent?) {
+        val s = i?.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString() ?: i?.getStringExtra(Intent.EXTRA_TEXT) ?: return
+        if (s.isNotBlank()) { openRiver(1); addUser(s.trim()); handleInput(s.trim()) }
+    }
+    private fun greetUser() {
+        val v = if (isSwahili) "Habari Abdullahi! Vuta ubongo kufungua nyuzi 120 za Kestrel AI." else "Good evening, Abdullahi! Pull the brain apart to unfurl 120 living strings."
+        AegisVoiceAssistant.speak(this, v, isSwahili)
+    }
     private fun openRiver(idx: Int) {
         workspaceOverlay.visibility = View.VISIBLE
         when (idx) {
-            0 -> { workspaceTitle.text = if (isSwahili) "Ulinzi Hai & GPS" else "Live Shield & GPS"; streamAegis("${KestrelExecutiveSuite.getOfflineGpsSafetyStatus(this, isSwahili)}\n\nOpening Notification Access for Kestrel AI."); startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-            1 -3--v-&-76UF-F-R-FW-B--b--57v--ƒ-$-6-F---bWFf-F-"V-6R$6----Bb&W6V&6-W"#-7G&V-Vv-2--b--57v--ƒ-$-VƗ-R6--6--FR-R&-F--4-2-"V-6R$6--R-F---r-G&gBV---&WƖW2-6WB-&-2--"7FR-4-2-"-Т"-> { workspaceTitle.text = if (isSwahili) "Ratiba & Kengele" else "Timetable & Alarm"; val tt = KestrelExecutiveSuite.getTimetable(this, isSwahili); val a = DeviceSecurityAuditor.runFullAudit(this); streamAegis("$tt\n\n${if (isSwahili) a.reportSw else a.reportEn}"); AegisVoiceAssistant.speak(this, tt, isSwahili) }
-            3 -> { workspaceTitle.text = if (isSwahili) "Hazina ya Quantum" else "Quantum Vault"; try { val r = JSONObject(AegisBridge.nativeProvisionShards("Abdullahi Ahmed")); if (r.optBoolean("ok")) { val g = r.getJSONArray("guardians"); streamAegis("NIST ML-KEM-512 Vault Sealed.\n\n2-of-3 Recovery Shards:\n• ${g.getJSONObject(0).getString("role_label")}: ${g.getJSONObject(0).getString("shard_hex").take(18)}...\n• ${g.getJSONObject(1).getString("role_label")}: ${g.getJSONObject(1).getString("shard_hex").take(18)}...\n• ${g.getJSONObject(2).getString("role_label")}: ${g.getJSONObject(2).getString("shard_hex").take(18)}...") } } catch (_: Throwable) {} }
+            0 -> { workspaceTitle.text = if (isSwahili) "Ulinzi Hai & GPS" else "Live Shield & GPS"; streamAegis("${KestrelExecutiveSuite.getOfflineGpsSafetyStatus(this, isSwahili)}\n\nOpening Notification Access."); startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            1 -> { workspaceTitle.text = if (isSwahili) "Msaidizi & Utafiti" else "Copilot & Researcher"; streamAegis(if (isSwahili) "Niulize chochote au bandika SMS." else "Ask me anything, draft replies, set alarms, or paste any SMS.") }
+            2 -> { workspaceTitle.text = if (isSwahili) "Ratiba & Kengele" else "Timetable & Alarm"; val tt = KestrelExecutiveSuite.getTimetable(this, isSwahili); val a = DeviceSecurityAuditor.runFullAudit(this); streamAegis("$tt\n\n${if (isSwahili) a.reportSw else a.reportEn}"); AegisVoiceAssistant.speak(this, tt, isSwahili) }
+            3 -> { workspaceTitle.text = if (isSwahili) "Hazina ya Quantum" else "Quantum Vault"; try { val r = JSONObject(AegisBridge.nativeProvisionShards("Abdullahi Ahmed")); if (r.optBoolean("ok")) { val g = r.getJSONArray("guardians"); streamAegis("NIST ML-KEM-512 Vault Sealed.\n• ${g.getJSONObject(0).getString("role_label")}: ${g.getJSONObject(0).getString("shard_hex").take(18)}...\n• ${g.getJSONObject(1).getString("role_label")}: ${g.getJSONObject(1).getString("shard_hex").take(18)}...\n• ${g.getJSONObject(2).getString("role_label")}: ${g.getJSONObject(2).getString("shard_hex").take(18)}...") } } catch (_: Throwable) {} }
         }
     }
     private fun addUser(msg: String) { val tv = TextView(this).apply { text = msg; setTextColor(Color.WHITE); textSize = 14f; setBackgroundResource(R.drawable.bubble_user); setPadding(34, 22, 34, 22); layoutParams = LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END; topMargin = 10; bottomMargin = 6; marginStart = 64 } }; chatContainer.addView(tv); scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) } }
@@ -59,10 +70,10 @@ class MainActivity : Activity() {
     override fun onActivityResult(req: Int, res: Int, data: Intent?) { super.onActivityResult(req, res, data); if (req == VOICE_REQ && res == RESULT_OK) { val s = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: return; openRiver(1); addUser(s); handleInput(s) } }
     private fun handleInput(q: String) {
         val low = q.lowercase()
-        if (low.contains("alarm") || low.contains("wake me") || low.contains("kengele")) { val nums = Regex("\\d+").findAll(low).map { it.value.toInt() }.toList(); val hr = nums.getOrNull(0)?.coerceIn(0, 23) ?: 7; val mn = nums.getOrNull(1)?.coerceIn(0, 59) ?: 0; KestrelExecutiveSuite.triggerSystemAlarm(this, hr, mn, "Kestrel AI Briefing"); val msg = "Setting alarm for %02d:%02d".format(hr, mn); streamAegis(msg); AegisVoiceAssistant.speak(this, msg, isSwahili); return }
-        if (low.startsWith("schedule:") || low.startsWith("ratiba:")) { val updated = KestrelExecutiveSuite.addScheduleItem(this, q.substringAfter(":").trim()); streamAegis(updated); AegisVoiceAssistant.speak(this, "Added to your timetable.", isSwahili); return }
-        if (low.contains("reply") || low.contains("email") || low.contains("jibu")) { val drafts = KestrelExecutiveSuite.draftEmailReplies(isSwahili); streamAegis(drafts); AegisVoiceAssistant.speak(this, "Here are ready-to-send reply drafts.", isSwahili); return }
+        if (low.contains("alarm") || low.contains("wake me") || low.contains("kengele")) { val n = Regex("\\d+").findAll(low).map { it.value.toInt() }.toList(); val hr = n.getOrNull(0)?.coerceIn(0, 23) ?: 7; val mn = n.getOrNull(1)?.coerceIn(0, 59) ?: 0; KestrelExecutiveSuite.triggerSystemAlarm(this, hr, mn, "Kestrel AI Briefing"); val msg = "Setting alarm for %02d:%02d".format(hr, mn); streamAegis(msg); AegisVoiceAssistant.speak(this, msg, isSwahili); return }
+        if (low.startsWith("schedule:") || low.startsWith("ratiba:")) { val u = KestrelExecutiveSuite.addScheduleItem(this, q.substringAfter(":").trim()); streamAegis(u); AegisVoiceAssistant.speak(this, "Added to timetable.", isSwahili); return }
+        if (low.contains("reply") || low.contains("email") || low.contains("jibu")) { val d = KestrelExecutiveSuite.draftEmailReplies(isSwahili); streamAegis(d); AegisVoiceAssistant.speak(this, "Here are reply drafts.", isSwahili); return }
         if (low.startsWith("http") || low.contains("mpesa") || low.contains("m-pesa") || low.contains("pin")) { val raw = if (low.startsWith("http")) AegisBridge.nativeScanLink(q) else AegisBridge.nativeScanSms("Check", q); val res = JSONObject(raw); val st = res.optString("status", "SAFE"); val sc = res.optInt("score", 0); brainView.alertMode = st != "SAFE"; val out = if (st == "MALICIOUS") { CitadelNotificationGuard.fireShieldNotification(this, "Kestrel Scan", sc); "High-Risk Scam ($sc/100): Do NOT tap links or share your M-PESA PIN." } else "Verified Safe ($sc/100): No phishing signatures found."; streamAegis(out); AegisVoiceAssistant.speak(this, out, isSwahili); return }
-        val brief = KestrelUniversalBrain.research(q); streamAegis(if (isSwahili) brief.textSw else brief.textEn); AegisVoiceAssistant.speak(this, if (isSwahili) brief.voiceSw else brief.voiceEn, isSwahili)
+        val b = KestrelUniversalBrain.research(q); streamAegis(if (isSwahili) b.textSw else b.textEn); AegisVoiceAssistant.speak(this, if (isSwahili) b.voiceSw else b.voiceEn, isSwahili)
     }
 }
