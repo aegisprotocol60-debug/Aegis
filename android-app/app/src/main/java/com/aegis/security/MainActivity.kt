@@ -1,6 +1,5 @@
 package com.aegis.security
 import com.aegis.security.R
-import com.aegis.security.R
 import android.app.Activity
 import android.content.*
 import android.graphics.Color
