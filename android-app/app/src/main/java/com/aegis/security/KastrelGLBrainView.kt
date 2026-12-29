@@ -17,7 +17,7 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
     private var rotY = 0.32f; private var rotX = 0.14f; private var zoom = 1.0f
     private var openFactor = 0f; private var targetOpen = 0f; private var morphProgress = 0f
     private var lastX = 0f; private var lastY = 0f; private var downX = 0f; private var downY = 0f
-    private var hoveredIdx = -1
+    private var hoveredIdx = -1; private var wavePhase = 0f
     private val labelPts = Array(4) { PointF() }
     private val glView = GLSurfaceView(context)
     private val hudOverlay: View
@@ -37,8 +37,10 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
             private val cleanFont = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             private val boldFont = Typeface.create("sans-serif-black", Typeface.BOLD)
             private val textP = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = cleanFont }
+            private val tendrilP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
             private val pillP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
             private val strokeP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f }
+            private val tendrilPath = Path()
             private val enNames = arrayOf("CHIEF OF STAFF", "TIME & SAFETY", "CYBER GUARDIAN", "LIVE RESEARCH")
             private val swNames = arrayOf("MKUU WA KAZI", "MUDA & USALAMA", "MLINZI WA MTANDAO", "UTAFITI WA MOJA")
 
@@ -46,12 +48,13 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
                 super.onDraw(c)
                 if (morphProgress < 1f) morphProgress = (morphProgress + 0.014f).coerceAtMost(1f)
                 openFactor += (targetOpen - openFactor) * 0.14f
+                wavePhase += if (isSpeaking) 0.12f else 0.045f
                 val w = width.toFloat(); val h = height.toFloat(); val cx = w / 2f; val cy = h * 0.50f
 
                 if (morphProgress < 0.55f) {
                     val alpha = ((1f - morphProgress / 0.55f) * 255).toInt().coerceIn(0, 255)
                     textP.typeface = boldFont; textP.letterSpacing = 0.28f; textP.textSize = 68f
-                    textP.color = Color.argb(alpha, 248, 250, 252)
+                    textP.color = Color.argb(alpha, 254, 240, 138)
                     c.drawText("KASTREL", cx, cy, textP)
                     textP.typeface = cleanFont; textP.letterSpacing = 0.06f
                 }
@@ -60,24 +63,39 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
                 val angles = doubleArrayOf(-135.0, -45.0, 135.0, 45.0)
                 val names = if (isSwahili) swNames else enNames
 
-                if (openFactor > 0.08f) {
+                if (openFactor > 0.06f) {
                     for (i in 0..3) {
                         val rad = Math.toRadians(angles[i] + rotY * 18.0)
                         val px = cx + (spread * cos(rad)).toFloat(); val py = cy + (spread * sin(rad)).toFloat()
                         labelPts[i].set(px, py)
                         val hot = hoveredIdx == i
-                        pillP.color = if (hot) Color.argb(235, 217, 119, 6) else Color.argb(205, 16, 14, 18)
-                        strokeP.color = if (hot) Color.parseColor("#FBBF24") else Color.parseColor("#F59E0B")
+
+                        for (strand in -3..3) {
+                            val offset = strand * 11f * openFactor
+                            val ripple = sin(wavePhase + strand * 0.7f + i) * 34f * openFactor
+                            val c1x = cx + (spread * 0.35f * cos(rad)).toFloat() - (sin(rad) * (offset + ripple)).toFloat()
+                            val c1y = cy + (spread * 0.35f * sin(rad)).toFloat() + (cos(rad) * (offset + ripple)).toFloat()
+                            val c2x = cx + (spread * 0.70f * cos(rad)).toFloat() + (sin(rad) * (offset - ripple * 0.8f)).toFloat()
+                            val c2y = cy + (spread * 0.70f * sin(rad)).toFloat() - (cos(rad) * (offset - ripple * 0.8f)).toFloat()
+
+                            tendrilPath.reset(); tendrilPath.moveTo(cx, cy); tendrilPath.cubicTo(c1x, c1y, c2x, c2y, px, py)
+                            tendrilP.color = if (hot && strand == 0) Color.parseColor("#FEF08A") else Color.argb(((if (hot) 210 else 115) * openFactor).toInt().coerceIn(20, 255), 245, 158, 11)
+                            tendrilP.strokeWidth = if (strand == 0) 3.0f else 1.5f
+                            c.drawPath(tendrilPath, tendrilP)
+                        }
+
+                        pillP.color = if (hot) Color.argb(235, 217, 119, 6) else Color.argb(215, 14, 12, 16)
+                        strokeP.color = if (hot) Color.parseColor("#FEF08A") else Color.parseColor("#F59E0B")
                         val boxW = 200f * openFactor; val boxH = 42f * openFactor
-                        c.drawRoundRect(px - boxW, py - boxH, px + boxW, py + boxH, 16f, 16f, pillP)
-                        c.drawRoundRect(px - boxW, py - boxH, px + boxW, py + boxH, 16f, 16f, strokeP)
-                        textP.color = Color.WHITE; textP.textSize = 25f * openFactor.coerceIn(0.5f, 1f)
-                        c.drawText(names[i], px, py + 9f * openFactor, textP)
+                        c.drawRoundRect(px - boxW, py - boxH, px + boxW, py + boxH, 18f, 18f, pillP)
+                        c.drawRoundRect(px - boxW, py - boxH, px + boxW, py + boxH, 18f, 18f, strokeP)
+                        textP.color = Color.parseColor("#FFFBEB"); textP.textSize = 24f * openFactor.coerceIn(0.5f, 1f)
+                        c.drawText(names[i], px, py + 8f * openFactor, textP)
                     }
                 }
                 if (morphProgress > 0.45f) {
-                    textP.color = Color.parseColor("#94A3B8"); textP.textSize = 27f
-                    val cue = if (openFactor < 0.3f) (if (isSwahili) "Gusa ubongo kufungua dashibodi 4 • Vuta vidole viwili kukuza" else "Tap brain to open 4 dashboards • Pinch to zoom inside") else (if (isSwahili) "Chagua dashibodi" else "Select a dedicated dashboard")
+                    textP.color = Color.parseColor("#A8A29E"); textP.textSize = 26f
+                    val cue = if (openFactor < 0.3f) (if (isSwahili) "Gusa ubongo kufungua nyuzi za dhahabu • Vuta kukuza" else "Tap brain to unfurl neural tendrils • Pinch to zoom") else (if (isSwahili) "Chagua dashibodi" else "Select a personal dashboard")
                     c.drawText(cue, cx, h * 0.89f, textP)
                 }
                 postInvalidateOnAnimation()
@@ -99,9 +117,7 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
             }
             MotionEvent.ACTION_UP -> {
                 if (hypot(e.x - downX, e.y - downY) < 28f) {
-                    if (openFactor > 0.45f) {
-                        for (i in 0..3) if (hypot(e.x - labelPts[i].x, e.y - labelPts[i].y) < 185f) { hoveredIdx = -1; performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); onPathwaySelected?.invoke(i); return true }
-                    }
+                    if (openFactor > 0.45f) for (i in 0..3) if (hypot(e.x - labelPts[i].x, e.y - labelPts[i].y) < 185f) { hoveredIdx = -1; performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); onPathwaySelected?.invoke(i); return true }
                     targetOpen = if (targetOpen < 0.5f) 1f else 0f; performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                 }
                 hoveredIdx = -1; return true
@@ -114,14 +130,12 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
         private var prog = 0; private var mvpLoc = 0; private var colLoc = 0
         private lateinit var brainBuf: FloatBuffer; private var brainVerts = 0
         private lateinit var coreBuf: FloatBuffer; private var coreVerts = 0
-        private lateinit var rayBuf: FloatBuffer
         private val projM = FloatArray(16); private val viewM = FloatArray(16); private val modelM = FloatArray(16); private val mvpM = FloatArray(16)
         private var pulse = 0f
 
         override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
             GLES30.glClearColor(0.020f, 0.018f, 0.024f, 1f)
-            GLES30.glEnable(GLES30.GL_BLEND)
-            GLES30.glBlendFunc(GLES30.GL_SRC_ALPHA, GLES30.GL_ONE)
+            GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFunc(GLES30.GL_SRC_ALPHA, GLES30.GL_ONE)
             val vs = "uniform mat4 uMVP; attribute vec4 aPos; void main(){ gl_Position = uMVP * aPos; gl_PointSize = 2.5; }"
             val fs = "precision mediump float; uniform vec4 uCol; void main(){ gl_FragColor = uCol; }"
             val vSh = GLES30.glCreateShader(GLES30.GL_VERTEX_SHADER).also { GLES30.glShaderSource(it, vs); GLES30.glCompileShader(it) }
@@ -129,7 +143,6 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
             prog = GLES30.glCreateProgram().also { GLES30.glAttachShader(it, vSh); GLES30.glAttachShader(it, fSh); GLES30.glLinkProgram(it) }
             mvpLoc = GLES30.glGetUniformLocation(prog, "uMVP"); colLoc = GLES30.glGetUniformLocation(prog, "uCol")
 
-            // High-Density 2,400+ Neural Line Segments Forming Transparent Cortical Brain
             val pts = ArrayList<Float>()
             for (hemi in intArrayOf(-1, 1)) {
                 for (uStep in 0..38) {
@@ -137,9 +150,7 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
                     for (vStep in 0..32) {
                         val v = (vStep / 32.0) * Math.PI * 2.0
                         val fold = 1.0 + 0.075 * sin(u * 11.0) * cos(v * 9.0) + 0.03 * cos(u * 17.0)
-                        pts.add((hemi * (0.12 + 0.58 * sin(u) * abs(cos(v))) * fold).toFloat())
-                        pts.add((0.76 * cos(u) * fold).toFloat())
-                        pts.add((0.95 * sin(u) * sin(v) * fold).toFloat())
+                        pts.add((hemi * (0.12 + 0.58 * sin(u) * abs(cos(v))) * fold).toFloat()); pts.add((0.76 * cos(u) * fold).toFloat()); pts.add((0.95 * sin(u) * sin(v) * fold).toFloat())
                     }
                 }
             }
@@ -150,16 +161,12 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
             for (i in 0..16) { val u = (i / 16.0) * Math.PI; for (j in 0..22) { val v = (j / 22.0) * Math.PI * 2.0; cPts.add((0.25 * sin(u) * cos(v)).toFloat()); cPts.add((0.25 * cos(u)).toFloat()); cPts.add((0.25 * sin(u) * sin(v)).toFloat()) } }
             coreVerts = cPts.size / 3
             coreBuf = ByteBuffer.allocateDirect(cPts.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply { put(cPts.toFloatArray()); position(0) }
-
-            val rays = floatArrayOf(0f,0f,0f,-1.35f,1.05f,0.25f, 0f,0f,0f,1.35f,1.05f,-0.25f, 0f,0f,0f,-1.35f,-1.05f,-0.25f, 0f,0f,0f,1.35f,-1.05f,0.25f)
-            rayBuf = ByteBuffer.allocateDirect(rays.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply { put(rays); position(0) }
         }
 
         override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) { GLES30.glViewport(0, 0, w, h); val r = w.toFloat() / h.coerceAtLeast(1); Matrix.frustumM(projM, 0, -r, r, -1f, 1f, 1.5f, 12f) }
 
         override fun onDrawFrame(gl: GL10?) {
-            GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
-            GLES30.glUseProgram(prog)
+            GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glUseProgram(prog)
             pulse += if (isSpeaking) 0.12f else 0.035f; rotY += 0.005f
             Matrix.setLookAtM(viewM, 0, 0f, 0f, 3.4f / zoom, 0f, 0f, 0f, 0f, 1f, 0f)
             Matrix.setIdentityM(modelM, 0)
@@ -178,13 +185,8 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
 
             if (openFactor > 0.05f) {
                 GLES30.glVertexAttribPointer(0, 3, GLES30.GL_FLOAT, false, 0, coreBuf)
-                GLES30.glUniform4f(colLoc, 0.98f, 0.80f, 0.25f, 0.78f * openFactor)
+                GLES30.glUniform4f(colLoc, 1.0f, 0.88f, 0.42f, 0.85f * openFactor)
                 GLES30.glDrawArrays(GLES30.GL_LINE_LOOP, 0, coreVerts)
-                GLES30.glLineWidth(4.5f)
-                GLES30.glVertexAttribPointer(0, 3, GLES30.GL_FLOAT, false, 0, rayBuf)
-                GLES30.glUniform4f(colLoc, 0.96f, 0.62f, 0.14f, 0.90f * openFactor)
-                GLES30.glDrawArrays(GLES30.GL_LINES, 0, 8)
-                GLES30.glLineWidth(1.5f)
             }
             GLES30.glDisableVertexAttribArray(0)
         }
