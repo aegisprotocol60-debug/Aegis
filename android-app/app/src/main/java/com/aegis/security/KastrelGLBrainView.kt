@@ -153,7 +153,7 @@ class KastrelGLBrainView @JvmOverloads constructor(context: Context, attrs: Attr
 val fSh = GLES30.glCreateShader(GLES30.GL_FRAGMENT_SHADER).also { GLES30.glShaderSource(it, fs); GLES30.glCompileShader(it) }
 prog = GLES30.glCreateProgram().also { GLES30.glAttachShader(it, vSh); GLES30.glAttachShader(it, fSh); GLES30.glLinkProgram(it) }
 mvpLoc = GLES30.glGetUniformLocation(prog, "uMVP"); colLoc = GLES30.glGetUniformLocation(prog, "uCol")
-val pts = ArrayList()
+val pts = ArrayList<Float>()
 for (hemi in intArrayOf(-1, 1)) {
 for (uStep in 0..42) {
 val u = (uStep / 42.0) * Math.PI
@@ -166,7 +166,7 @@ pts.add((hemi * (0.12 + 0.58 * sin(u) * abs(cos(v))) * fold).toFloat()); pts.add
 }
 brainVerts = pts.size / 3
 brainBuf = ByteBuffer.allocateDirect(pts.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply { put(pts.toFloatArray()); position(0) }
-val cPts = ArrayList()
+val cPts = ArrayList<Float>()
 for (i in 0..16) { val u = (i / 16.0) * Math.PI; for (j in 0..22) { val v = (j / 22.0) * Math.PI * 2.0; cPts.add((0.25 * sin(u) * cos(v)).toFloat()); cPts.add((0.25 * cos(u)).toFloat()); cPts.add((0.25 * sin(u) * sin(v)).toFloat()) } }
 coreVerts = cPts.size / 3
 coreBuf = ByteBuffer.allocateDirect(cPts.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply { put(cPts.toFloatArray()); position(0) }
