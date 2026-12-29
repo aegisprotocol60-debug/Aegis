@@ -92,7 +92,7 @@ class MainActivity : Activity() {
 
     private fun addChip(label: String, onClick: () -> Unit) {
         val chip = TextView(this).apply {
-            text = label; setTextColor(Color.parseColor("#F59E0B")); textSize = 11f; isFakeBoldText = true
+            text = label; setTextColor(Color.parseColor("#F59E0B")); textSize = 11f; paint.isFakeBoldText = true
             setBackgroundResource(R.drawable.frosted_3d_card); setPadding(22, 13, 22, 13)
             layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = 10 }
             setOnClickListener { onClick() }
@@ -103,11 +103,23 @@ class MainActivity : Activity() {
     private fun openPersonalDashboard(idx: Int) {
         dashOverlay.visibility = View.VISIBLE; chatContainer.removeAllViews(); dashActionRow.removeAllViews()
         when (idx) {
-            0 -> { dashTitle.text = "CHIEF OF STAFF"; addChip("Draft Replies") { streamReply(KestrelExecutiveSuite.draftEmailReplies(langIdx == 1)) }; addChip("Day Briefing") { val tt = KestrelExecutiveSuite.getTimetable(this, langIdx == 1); streamReply(tt); AegisVoiceAssistant.speak(this, tt, langIdx == 1) }; streamReply("Chief of Staff Dashboard Active.\n\nManage executive replies and daily priorities.") }
+            0 -> { dashTitle.text = "CHIEF OF STAFF"; addChip("Draft & Execute") { draftAndExecuteEmail("Assignment / Proposal") }; addChip("Day Briefing") { val tt = KestrelExecutiveSuite.getTimetable(this, langIdx == 1); streamReply(tt); AegisVoiceAssistant.speak(this, tt, langIdx == 1) }; streamReply("Chief of Staff Dashboard Active.\n\nManage executive replies and daily priorities.") }
             1 -> { dashTitle.text = "TIME & SAFETY"; addChip("06:30 Alarm") { KestrelExecutiveSuite.triggerSystemAlarm(this, 6, 30, "KASTREL"); streamReply("Wake-up alarm set for 06:30.") }; addChip("GPS Lock") { streamReply(KestrelExecutiveSuite.getOfflineGpsSafetyStatus(this, langIdx == 1)) }; streamReply("${KestrelExecutiveSuite.getTimetable(this, langIdx == 1)}\n\n${KestrelExecutiveSuite.getOfflineGpsSafetyStatus(this, langIdx == 1)}") }
             2 -> { dashTitle.text = "CYBER GUARDIAN"; addChip("Phone Audit") { val a = DeviceSecurityAuditor.runFullAudit(this); streamReply(if (langIdx == 1) a.reportSw else a.reportEn) }; addChip("Live Shield") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }; addChip("Quantum Vault") { try { val r = JSONObject(AegisBridge.nativeProvisionShards("Founder")); if (r.optBoolean("ok")) streamReply("NIST ML-KEM-512 Vault Sealed.\n2-of-3 Sovereign Shards Provisioned Offline.") } catch (_: Throwable) {} }; streamReply("Universal Payment & Whole-Phone Guardian Active.\n\nTo set Trusted Guardian SMS escalation, type: Guardian:+2547XXXXXXXX") }
             3 -> { dashTitle.text = "LIVE RESEARCH"; addChip(if (liveWebMode) "Mode: LIVE WEB" else "Mode: OFFLINE") { liveWebMode = !liveWebMode; openPersonalDashboard(3) }; streamReply(if (liveWebMode) "Live Gateway Mode ON: Encrypted real-time research active." else "Offline Air-Gapped Mode ON: Zero network traffic.") }
         }
+    }
+
+    private fun draftAndExecuteEmail(prompt: String) {
+        val subj = if (prompt.lowercase().contains("assignment")) "Assignment Submission: ${prompt.substringAfter("about").trim().ifEmpty { "Coursework" }}" else "Executive Brief: ${prompt.take(42)}"
+        val body = "Dear Recipient,\n\nPlease find my structured submission regarding $prompt:\n\n1. Executive Summary\n2. Key Analysis & Findings\n3. Next Steps\n\nBest regards,\nSent via KASTREL 2027"
+        streamReply("READY TO EXECUTE:\nSubject: $subj\n\n$body\n\n[Opening Email Client to Send...]")
+        try {
+            val i = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:")).apply {
+                putExtra(Intent.EXTRA_SUBJECT, subj); putExtra(Intent.EXTRA_TEXT, body)
+            }
+            startActivity(Intent.createChooser(i, "Execute & Send Email"))
+        } catch (_: Throwable) {}
     }
 
     private fun addUser(msg: String) { val tv = TextView(this).apply { text = msg; setTextColor(Color.WHITE); textSize = 14f; setBackgroundResource(R.drawable.bubble_user); setPadding(34, 22, 34, 22); layoutParams = LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END; topMargin = 10; bottomMargin = 6; marginStart = 64 } }; chatContainer.addView(tv); scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) } }
@@ -122,6 +134,7 @@ override fun onActivityResult(req: Int, res: Int, data: Intent?) { super.onActiv
 private fun handleInput(q: String) {
 val low = q.lowercase()
 if (low.contains("dissolve") || low.contains("yeyuka")) { dissolveToBrain(); return }
+        if (low.startsWith("draft") || low.contains("assignment") || low.contains("email")) { draftAndExecuteEmail(q); return }
 if (low.startsWith("guardian:")) { val num = q.substringAfter(":").trim(); getSharedPreferences("kestrel_executive_prefs", MODE_PRIVATE).edit().putString("guardian_phone", num).apply(); streamReply("Trusted Guardian number saved: $num"); return }
 val (payScore, payVerdict) = KastrelGlobalCore.scanGlobalPaymentAndOtp(q)
 if (payScore >= 45 || low.startsWith("http")) {
